@@ -28,3 +28,15 @@ DOMAIN,luimg.baidu.com,REJECT,extended-matching,pre-matching
 DOMAIN,mobads.baidu.com,REJECT,extended-matching,pre-matching
 DOMAIN,mobads-logs.baidu.com,REJECT,extended-matching,pre-matching
 DOMAIN,mobads-pre-config.cdn.bcebos.com,REJECT,extended-matching,pre-matching
+# 穿山甲静态素材
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT,extended-matching,pre-matching
+# 第二批：TopOn 被拦后回落到的 ADX/DSP（12-03 实测开屏仍出现时抓到）
+DOMAIN-SUFFIX,66mobi.com,REJECT,extended-matching,pre-matching
+DOMAIN-SUFFIX,statisticslinks.com,REJECT,extended-matching,pre-matching
+DOMAIN-SUFFIX,fancyapi.com,REJECT,extended-matching,pre-matching
+DOMAIN-SUFFIX,fancydsp.com,REJECT,extended-matching,pre-matching
+DOMAIN,fancydsp.oss-cn-beijing.aliyuncs.com,REJECT,extended-matching,pre-matching
+DOMAIN-SUFFIX,bridgeoos.com,REJECT,extended-matching,pre-matching
+DOMAIN-SUFFIX,adwangmai.com,REJECT,extended-matching,pre-matching
+DOMAIN-SUFFIX,adxvip.com,REJECT,extended-matching,pre-matching
+DOMAIN,t-dsp.pinduoduo.com,REJECT,extended-matching,pre-matching
