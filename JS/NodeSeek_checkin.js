@@ -140,7 +140,10 @@ async function v2exCheckin(ck, ua) {
 async function checkinAll() {
   const lines = [];
   let okCount = 0, total = 0;
-  for (const site of Object.values(SITES)) {
+  // argument site=nodeseek / v2ex 只签指定站点（两个站重置时间不同，分开定时）；不传则全部签
+  const only = String(args().site || "").toLowerCase().split(/[,|]/).filter(Boolean);
+  const list = Object.entries(SITES).filter(([k]) => !only.length || only.includes(k)).map(([, s]) => s);
+  for (const site of list) {
     const ck = $persistentStore.read(site.ck);
     if (!ck) { lines.push(`${site.name}：还没有 Cookie，先登录并打开一次网站`); continue; }
     total++;
@@ -151,7 +154,8 @@ async function checkinAll() {
     lines.push(`${res.ok ? "✅" : "❌"} ${site.name}：${res.title}${res.msg ? "｜" + res.msg : ""}`);
   }
   const sub = total ? `${okCount}/${total} 成功` : "没有可签到的站点";
-  $notification.post("每日签到", sub, lines.join("\n"));
+  const title = list.length === 1 ? `${list[0].name} 签到` : "每日签到";
+  $notification.post(title, list.length === 1 ? "" : sub, lines.join("\n"));
   console.log(lines.join("\n"));
   $done();
 }
