@@ -1,0 +1,12 @@
+#!name=NodeSeek 签到
+#!desc=浏览 NodeSeek 时自动保存 Cookie，每天 09:05 自动签到（随机鸡腿）。
+#!category=For Own Use
+#!arguments=cron:"5 9 * * *",random:true
+#!arguments-desc=cron：签到时间（cron 表达式）\nrandom：true 随机鸡腿 / false 固定 5 个
+
+[Script]
+NodeSeek Cookie = type=http-request, pattern=^https:\/\/www\.nodeseek\.com\/, requires-body=false, timeout=10, script-path=https://raw.githubusercontent.com/Destellovo/Surge/main/JS/NodeSeek_checkin.js
+NodeSeek 签到 = type=cron, cronexp="{{{cron}}}", wake-system=1, timeout=30, argument=random={{{random}}}, script-path=https://raw.githubusercontent.com/Destellovo/Surge/main/JS/NodeSeek_checkin.js
+
+[MITM]
+hostname = %APPEND% www.nodeseek.com
