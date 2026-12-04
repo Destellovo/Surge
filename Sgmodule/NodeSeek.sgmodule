@@ -1,13 +1,14 @@
 #!name=NodeSeek 签到
-#!desc=NodeSeek + V2EX：浏览网站时自动保存 Cookie，每天 09:05 自动签到（NodeSeek 默认随机鸡腿）。
+#!desc=NodeSeek + V2EX：浏览网站时自动保存 Cookie。NodeSeek 每天 00:01 签到（默认随机鸡腿）；V2EX 每天 08:05 签到（奖励按 UTC 日期，北京时间 08:00 重置）。
 #!category=For Own Use
-#!arguments=cron:"5 9 * * *",random:true
-#!arguments-desc=cron：签到时间（cron 表达式）\nrandom：NodeSeek true 随机鸡腿 / false 固定 5 个
+#!arguments=ns_cron:"1 0 * * *",v2ex_cron:"5 8 * * *",random:true
+#!arguments-desc=ns_cron：NodeSeek 签到时间（00:00 重置）\nv2ex_cron：V2EX 签到时间（北京时间 08:00 重置）\nrandom：NodeSeek true 随机鸡腿 / false 固定 5 个
 
 [Script]
 NodeSeek Cookie = type=http-request, pattern=^https:\/\/www\.nodeseek\.com\/, requires-body=false, timeout=10, script-path=https://raw.githubusercontent.com/Destellovo/Surge/main/JS/NodeSeek_checkin.js
 V2EX Cookie = type=http-request, pattern=^https:\/\/(www\.)?v2ex\.com\/, requires-body=false, timeout=10, script-path=https://raw.githubusercontent.com/Destellovo/Surge/main/JS/NodeSeek_checkin.js
-NodeSeek 签到 = type=cron, cronexp="{{{cron}}}", wake-system=1, timeout=60, argument=random={{{random}}}, script-path=https://raw.githubusercontent.com/Destellovo/Surge/main/JS/NodeSeek_checkin.js
+NodeSeek 签到 = type=cron, cronexp="{{{ns_cron}}}", wake-system=1, timeout=30, argument=site=nodeseek&random={{{random}}}, script-path=https://raw.githubusercontent.com/Destellovo/Surge/main/JS/NodeSeek_checkin.js
+V2EX 签到 = type=cron, cronexp="{{{v2ex_cron}}}", wake-system=1, timeout=60, argument=site=v2ex, script-path=https://raw.githubusercontent.com/Destellovo/Surge/main/JS/NodeSeek_checkin.js
 
 [MITM]
 hostname = %APPEND% www.nodeseek.com, www.v2ex.com, v2ex.com
