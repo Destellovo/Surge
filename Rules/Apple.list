@@ -1866,3 +1866,9 @@ IP-CIDR, 205.180.175.0/24, no-resolve
 IP-CIDR6, 2403:300::/32, no-resolve
 IP-CIDR6, 2620:149::/32, no-resolve
 IP-CIDR6, 2a01:b740::/32, no-resolve
+# Apple Relay (from RocM301/Apple-Rule Apple AI-New)
+DOMAIN, apple-relay.cloudflare.com
+DOMAIN, apple-relay.fastly-edge.com
+DOMAIN, cp4.cloudflare.com
+DOMAIN, apple-relay.akamaized.net
+DOMAIN, apple-carry-relay.cloudflare.com
