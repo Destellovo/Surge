@@ -66,8 +66,6 @@ DOMAIN,forge.speedtest.cn
 DOMAIN,rmb.pingan.com.cn
 DOMAIN,api-v3.speedtest.cn
 DOMAIN,ipservice.ws.126.net
-DOMAIN,api.bilibili.com
-DOMAIN,api.live.bilibili.com
 DOMAIN,myip.ipip.net
 DOMAIN,ip.ip233.cn
 DOMAIN,uapi.woobx.cn
@@ -121,6 +119,16 @@ IP-CIDR,59.111.21.14/31,no-resolve
 USER-AGENT,%E7%BD%91%E6%98%93%E4%BA%91%E9%9F%B3%E4%B9%90*
 USER-AGENT,NeteaseMusic*
 
+#Bilibili
+DOMAIN-SUFFIX,bilibili.com
+DOMAIN-SUFFIX,bilibili.cn
+DOMAIN-SUFFIX,biliapi.com
+DOMAIN-SUFFIX,biliapi.net
+DOMAIN-SUFFIX,bilivideo.com
+DOMAIN-SUFFIX,bilivideo.cn
+DOMAIN-SUFFIX,biligame.com
+DOMAIN-SUFFIX,hdslb.com
+DOMAIN-SUFFIX,acgvideo.com
 
 #Huya
 DOMAIN-SUFFIX,huya.com
