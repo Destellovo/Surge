@@ -1,8 +1,8 @@
 /*
- * 每日签到（Surge）：NodeSeek + V2EX + 纸片人 Emby
- * - http-request：浏览站点时自动保存登录 Cookie / 令牌和 UA（登录凭据变化才写入并通知）
+ * 每日签到（Surge）：NodeSeek + V2EX
+ * - http-request：浏览站点时自动保存登录 Cookie / UA（登录 Cookie 变化才写入并通知）
  * - cron：依次签到所有站点，汇总成一条通知
- * argument：random=true（NodeSeek 随机鸡腿）/ false（固定 5 个）；site=nodeseek|v2ex|zpr 只签指定站点
+ * argument：random=true（NodeSeek 随机鸡腿）/ false（固定 5 个）
  */
 const DEFAULT_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
@@ -23,14 +23,6 @@ const SITES = {
     ck: "v2ex_cookie",
     ua: "v2ex_ua",
     checkin: v2exCheckin,
-  },
-  zpr: {
-    name: "纸片人 Emby",
-    host: /^zpr-emby-bot\.9521732\.xyz$/,
-    bearer: true, // 登录凭据是请求头 Authorization: Bearer <token>，不是 Cookie
-    ck: "zpr_token",
-    ua: "zpr_ua",
-    checkin: zprCheckin,
   },
 };
 
@@ -67,7 +59,6 @@ const short = (s, n = 120) => String(s).replace(/\s+/g, " ").slice(0, n);
 function capture() {
   const host = ($request.url.match(/^https?:\/\/([^/:]+)/) || [])[1] || "";
   const site = Object.values(SITES).find((s) => s.host.test(host));
-  if (site && site.bearer) return captureBearer(site);
   const ck = hdr($request.headers, "Cookie");
   if (site && ck && cookieVal(ck, site.login)) {
     const old = $persistentStore.read(site.ck) || "";
@@ -82,48 +73,6 @@ function capture() {
     }
   }
   $done({});
-}
-
-// 纸片人这类前端把登录令牌放在 Authorization 请求头里
-function captureBearer(site) {
-  const m = String(hdr($request.headers, "Authorization")).match(/^Bearer\s+(\S+)$/i);
-  if (m) {
-    const old = $persistentStore.read(site.ck) || "";
-    if (old !== m[1]) {
-      $persistentStore.write(m[1], site.ck);
-      const ua = hdr($request.headers, "User-Agent");
-      if (ua) $persistentStore.write(ua, site.ua);
-      $notification.post(site.name, old ? "登录令牌已更新" : "登录令牌获取成功", "之后每天会自动签到");
-    }
-  }
-  $done({});
-}
-
-/* ---------- 纸片人 Emby ---------- */
-async function zprCheckin(token, ua) {
-  const BASE = "https://zpr-emby-bot.9521732.xyz";
-  const r = await http("POST", {
-    url: `${BASE}/api/v1/economy/check-in`,
-    timeout: 20,
-    headers: {
-      Authorization: `Bearer ${token}`, "User-Agent": ua, Origin: BASE, Referer: `${BASE}/dashboard`,
-      Accept: "application/json, text/plain, */*", "Content-Type": "application/json",
-    },
-    body: "{}",
-  });
-  if (r.err) return { ok: false, title: "网络错误", msg: String(r.err) };
-  console.log(`[纸片人] ${r.status} ${short(r.body, 300)}`);
-  let obj = null;
-  try { obj = JSON.parse(r.body); } catch (_) {}
-  const code = obj && ((obj.error && obj.error.code) || obj.code);
-  if (r.status >= 200 && r.status < 300 && obj && obj.paper_reward != null) {
-    const note = { WEB_NOT_ACTIVATED: "（活力值因未激活暂未发放）", AP_PAUSED: "（活力值因封存暂停发放）" }[obj.ap_reason] || "";
-    return { ok: true, title: "签到成功", msg: `+${obj.paper_reward} 软纸币，+${obj.ap_reward ?? 0} 活力值${note}` };
-  }
-  if (code === "ALREADY_CHECKED_IN") return { ok: true, title: "今天已签到", msg: "" };
-  if (r.status === 401) return { ok: false, title: "登录令牌失效，请重新打开网站", msg: "" };
-  const msg = (obj && ((obj.error && obj.error.message) || obj.message || obj.detail)) || short(r.body);
-  return { ok: false, title: `签到失败（${r.status}${code ? " " + code : ""}）`, msg: String(msg) };
 }
 
 /* ---------- NodeSeek ---------- */
@@ -191,12 +140,12 @@ async function v2exCheckin(ck, ua) {
 async function checkinAll() {
   const lines = [];
   let okCount = 0, total = 0;
-  // argument site=nodeseek / v2ex / zpr 只签指定站点（各站重置时间不同，分开定时）；不传则全部签
+  // argument site=nodeseek / v2ex 只签指定站点（两个站重置时间不同，分开定时）；不传则全部签
   const only = String(args().site || "").toLowerCase().split(/[,|]/).filter(Boolean);
   const list = Object.entries(SITES).filter(([k]) => !only.length || only.includes(k)).map(([, s]) => s);
   for (const site of list) {
     const ck = $persistentStore.read(site.ck);
-    if (!ck) { lines.push(`${site.name}：还没有${site.bearer ? "登录令牌" : " Cookie"}，先登录并打开一次网站`); continue; }
+    if (!ck) { lines.push(`${site.name}：还没有 Cookie，先登录并打开一次网站`); continue; }
     total++;
     let res;
     try { res = await site.checkin(ck, $persistentStore.read(site.ua) || DEFAULT_UA); }
